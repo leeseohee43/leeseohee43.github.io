@@ -163,8 +163,8 @@ a:hover{text-decoration:underline}
 .cv .d{font-size:15px;margin-top:3px}
 .cv .d+.d{color:var(--ink-2)}
 .org{display:flex;gap:16px;align-items:flex-start;min-width:0}
-.logo{flex:none;width:60px;height:60px;border-radius:12px;background:var(--mist);display:grid;place-items:center;overflow:hidden;font-size:20px;font-weight:700;color:var(--ink-2)}
-.logo img{width:100%;height:100%;object-fit:contain;padding:4px;background:var(--paper)}
+.logo{flex:none;width:60px;height:60px;border-radius:50%;background:var(--mist);display:grid;place-items:center;overflow:hidden;font-size:20px;font-weight:700;color:var(--ink-2)}
+.logo img{display:block;width:100%;height:100%;object-fit:contain;background:var(--paper)}
 .logo:not(:has(img))::before{content:attr(data-mono)}
 @media (max-width:820px){.about{grid-template-columns:1fr}.cv li{grid-template-columns:1fr}}
 </style>
@@ -178,19 +178,19 @@ a:hover{text-decoration:underline}
       <h3>Education</h3>
       <ol>
         <li><time>Mar 2026 – Present</time>
-          <div class="org"><span class="logo" data-mono="Y"><img src="https://www.yonsei.ac.kr/sites/en_sc/images/sub/img-symbol4.png" alt="Yonsei University symbol" referrerpolicy="no-referrer" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='assets/yonsei.png'}else{this.remove()}"></span>
+          <div class="org"><span class="logo" data-mono="Y"><img src="assets/yonsei.png" alt="Yonsei University" width="60" height="60" onerror="this.remove()"></span>
           <div><b>Yonsei University</b>
           <p class="d">M.S. student, School of Integrated Technology</p>
           <p class="d">Seamless Trans-X Lab · Advisor: Prof. Shiho Kim · BK21 Graduate Program in Intelligent Semiconductor Technology</p></div></div></li>
         <li><time>2017 – Feb 2022</time>
-          <div class="org"><span class="logo" data-mono="E"><img src="https://www.eulji.ac.kr/univ/images/sub/eu_about_pg04_01_img02.gif" alt="Eulji University emblem" referrerpolicy="no-referrer" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='assets/eulji.png'}else{this.remove()}"></span>
+          <div class="org"><span class="logo" data-mono="E"><img src="assets/eulji.png" alt="Eulji University" width="60" height="60" onerror="this.remove()"></span>
           <div><b>Eulji University</b>
           <p class="d">Department of Optometry</p></div></div></li>
       </ol>
       <h3>Experience</h3>
       <ol>
         <li><time>Jan 2022 – Feb 2026</time>
-          <div class="org"><span class="logo" data-mono="Y"><img src="https://www.yonsei.ac.kr/sites/en_sc/images/sub/img-symbol4.png" alt="Yonsei University symbol" referrerpolicy="no-referrer" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='assets/yonsei.png'}else{this.remove()}"></span>
+          <div class="org"><span class="logo" data-mono="Y"><img src="assets/yonsei.png" alt="Yonsei University" width="60" height="60" onerror="this.remove()"></span>
           <div><b>Yonsei University</b>
           <p class="d">Researcher, School of Integrated Technology</p>
           <p class="d">Lead research project manager on an industry–academia project</p></div></div></li>
