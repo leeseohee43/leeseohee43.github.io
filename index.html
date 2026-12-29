@@ -54,6 +54,9 @@ a:hover{text-decoration:underline}
 .entry .venue{margin-top:6px;font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .entry .note{margin-top:10px;font-size:15px;line-height:1.5;color:var(--ink-2);max-width:40em}
 @media (max-width:760px){.group{grid-template-columns:1fr;gap:18px}}
+/* A soft light follows the pointer: it brightens dark bands and shades light ones */
+.spot{position:fixed;left:0;top:0;width:820px;height:820px;margin:-410px 0 0 -410px;border-radius:50%;pointer-events:none;z-index:40;opacity:0;
+  background:radial-gradient(closest-side,rgba(255,255,255,.17),rgba(255,255,255,.06) 52%,rgba(255,255,255,0));mix-blend-mode:difference;transition:opacity .45s;will-change:transform}
 /* Cards react to the pointer; linked cards open their page */
 .lift{position:relative;transition:translate .4s cubic-bezier(.2,.7,.2,1),box-shadow .4s,background-color .3s,outline-color .3s}
 .stretch{color:inherit}
@@ -141,6 +144,7 @@ a:hover{text-decoration:underline}
 @keyframes pop{from{transform:scale(0)}}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}}
 </style>
+<div class="spot" id="spot" aria-hidden="true"></div>
 <main id="top">
 <section class="night hero">
   <canvas id="sky" aria-hidden="true"></canvas>
@@ -396,6 +400,27 @@ a:hover{text-decoration:underline}
   function menu(open){nav.setAttribute('data-open',String(open));mb.setAttribute('aria-expanded',String(open))}
   mb.addEventListener('click',function(){menu(nav.getAttribute('data-open')!=='true')});
   document.getElementById('nav-links').addEventListener('click',function(e){if(e.target.closest('a'))menu(false)});
+
+  // Pointer light for the whole page (mouse and pen only)
+  (function(){
+    var el=document.getElementById('spot'), mm=window.matchMedia;
+    if(!el||!mm||!mm('(hover:hover) and (pointer:fine)').matches||mm('(prefers-reduced-motion: reduce)').matches) return;
+    var x=0,y=0,tx=0,ty=0,on=false,raf=0;
+    function tick(){
+      x+=(tx-x)*.18; y+=(ty-y)*.18;
+      el.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0)';
+      raf=(Math.abs(tx-x)+Math.abs(ty-y)>.4)?requestAnimationFrame(tick):0;
+    }
+    window.addEventListener('pointermove',function(e){
+      if(e.pointerType==='touch') return;
+      tx=e.clientX; ty=e.clientY;
+      if(!on){on=true; x=tx; y=ty}
+      var dark=e.target&&e.target.closest&&e.target.closest('.night');
+      el.style.opacity=dark?'1':'.5';
+      if(!raf) raf=requestAnimationFrame(tick);
+    },{passive:true});
+    document.documentElement.addEventListener('pointerleave',function(){on=false; el.style.opacity='0'});
+  })();
 
   // Hero backdrop: a slow starfield that brightens around the pointer
   (function(){
