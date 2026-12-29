@@ -110,7 +110,10 @@ a:hover{text-decoration:underline}
 </header>
 
 <style>
-.hero{padding-block:calc(53px + clamp(64px,9vw,116px)) clamp(72px,9vw,120px);text-align:center;overflow:hidden}
+.hero{position:relative;padding-block:calc(53px + clamp(64px,9vw,116px)) clamp(72px,9vw,120px);text-align:center;overflow:hidden;
+  background:radial-gradient(62% 58% at 82% 4%,rgba(41,151,255,.36),transparent 70%),radial-gradient(48% 54% at 8% 90%,rgba(48,209,88,.15),transparent 70%),radial-gradient(52% 46% at 50% 114%,rgba(122,92,255,.30),transparent 70%),#000}
+.hero .wrap{position:relative;z-index:1}
+#sky{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .hero .eyebrow{color:var(--snow-2)}
 .hero h1{font-size:clamp(46px,9.4vw,108px);line-height:1.03;font-weight:700;letter-spacing:-.04em;margin-top:14px}
 .hero .sub{margin:22px auto 0;max-width:31em}
@@ -140,6 +143,7 @@ a:hover{text-decoration:underline}
 </style>
 <main id="top">
 <section class="night hero">
+  <canvas id="sky" aria-hidden="true"></canvas>
   <div class="wrap">
     <p class="eyebrow">Seohee Lee · M.S. student, Yonsei University</p>
     <h1>Trust you can verify.</h1>
@@ -392,6 +396,51 @@ a:hover{text-decoration:underline}
   function menu(open){nav.setAttribute('data-open',String(open));mb.setAttribute('aria-expanded',String(open))}
   mb.addEventListener('click',function(){menu(nav.getAttribute('data-open')!=='true')});
   document.getElementById('nav-links').addEventListener('click',function(e){if(e.target.closest('a'))menu(false)});
+
+  // Hero backdrop: a slow starfield with faint proof notation drifting upward
+  (function(){
+    var cv=document.getElementById('sky'); if(!cv||!cv.getContext) return;
+    var cx=cv.getContext('2d'), hero=cv.parentNode, W=0, H=0, dpr=1, stars=[], lines=[], raf=0, seen=true;
+    var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var TXT=['\u03c0 \u2190 Prove(pk, x, w)','Verify(vk, x, \u03c0) = 1','C = Poseidon(a, r)','\u03c1 = Sign(sk, H(a \u2016 C))',
+      'e(A, B) = e(\u03b1, \u03b2) \u00b7 e(L, \u03b3) \u00b7 e(C, \u03b4)','signal input w;','component main = Policy();',
+      'assert(sum <= budget);','s[t] \u2192 s[t+1]','0x1f4e\u202679a3','0x9c2b\u2026e07d','curve: BN254','Groth16','receipt.verify()'];
+    var TINT=['255,255,255','255,255,255','156,203,255','156,203,255','48,209,88'];
+    function rnd(a,b){return a+Math.random()*(b-a)}
+    function size(){
+      var r=hero.getBoundingClientRect(); dpr=Math.min(window.devicePixelRatio||1,2);
+      W=Math.max(1,r.width); H=Math.max(1,r.height); cv.width=W*dpr; cv.height=H*dpr; cx.setTransform(dpr,0,0,dpr,0,0);
+      var n=Math.round(Math.min(260,W*H/5200)); stars=[];
+      for(var i=0;i<n;i++) stars.push({x:rnd(0,W),y:rnd(0,H),r:(i%17===0?rnd(1.5,2.1):rnd(.4,1.4)),a:rnd(.3,1),p:rnd(0,6.28),s:rnd(.4,1.6),v:rnd(.015,.07),c:TINT[i%TINT.length]});
+      var m=Math.round(Math.min(26,W/52)); lines=[];
+      for(var j=0;j<m;j++) lines.push({x:rnd(-20,W-60),y:rnd(0,H),v:rnd(.05,.16),a:rnd(.22,.40),f:Math.round(rnd(12,15)),t:TXT[j%TXT.length]});
+    }
+    function draw(t){
+      cx.clearRect(0,0,W,H);
+      for(var i=0;i<stars.length;i++){var s=stars[i];
+        if(!still){s.x-=s.v; if(s.x<-2) s.x=W+2}
+        var tw=still?1:.72+.28*Math.sin(t*.001*s.s+s.p);
+        cx.fillStyle='rgba('+s.c+','+(s.a*tw).toFixed(3)+')';
+        cx.beginPath(); cx.arc(s.x,s.y,s.r,0,6.283); cx.fill();
+      }
+      cx.textBaseline='middle';
+      for(var j=0;j<lines.length;j++){var l=lines[j];
+        if(!still){l.y-=l.v; if(l.y<-20){l.y=H+20; l.x=rnd(-20,W-60)}}
+        // keep the notation out of the way of the headline in the middle
+        var dx=(l.x+80-W/2)/(W*.5), dy=(l.y-H*.45)/(H*.62), d=Math.min(1,Math.sqrt(dx*dx+dy*dy)), k=d<.62?0:(d-.62)/.38;
+        if(k<=0) continue;
+        cx.font=l.f+'px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
+        cx.fillStyle='rgba(156,203,255,'+(l.a*k).toFixed(3)+')';
+        cx.fillText(l.t,l.x,l.y);
+      }
+    }
+    function loop(t){draw(t); raf=seen&&!still?requestAnimationFrame(loop):0}
+    size(); draw(0); if(!still) raf=requestAnimationFrame(loop);
+    var to=0; window.addEventListener('resize',function(){clearTimeout(to);to=setTimeout(function(){size();draw(0)},150)});
+    if('IntersectionObserver' in window){new IntersectionObserver(function(e){
+      seen=e[0].isIntersecting; if(seen&&!raf&&!still) raf=requestAnimationFrame(loop);
+    }).observe(hero)}
+  })();
 
   // Mark the section in view in the nav
   var links=[].slice.call(document.querySelectorAll('.nav-links a'));
